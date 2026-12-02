@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi papo, Aida Lia ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display para elegancia romántica e Inter para lectura limpia -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos románticos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js para efectos de sonido suaves y musicales sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        script: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        wine: {
+                            50: '#fdf2f4',
+                            100: '#fce7eb',
+                            200: '#f9d0d9',
+                            300: '#f4a9ba',
+                            400: '#ec7894',
+                            500: '#df4c71',
+                            600: '#c92d57',
+                            700: '#a81f45',
+                            800: '#881337', // Rojo vino principal
+                            900: '#741433',
+                            950: '#420618',
+                        },
+                        gold: {
+                            100: '#fef9c3',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#d4af37', // Dorado elegante
+                            600: '#b48a1e',
+                        },
+                        blush: '#fff5f7'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para animaciones 3D de tarjetas y fondo de corazones */
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #fce7eb 50%, #fdf2f4 100%);
+            overflow-x: hidden;
+        }
+
+        /* Efecto 3D para las tarjetas de razones */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Animación de corazones flotantes en el fondo */
+        .floating-heart {
+            position: fixed;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 0;
+            animation: riseUp linear forwards;
+            opacity: 0.45;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Animación de la carta desplegable */
+        .letter-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, padding 0.7s ease;
+        }
+
+        .letter-content.open {
+            max-height: 1200px;
+            opacity: 1;
+        }
+
+        /* Brillo dorado sutil */
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: 0 10px 30px -5px rgba(136, 19, 55, 0.08), 0 0 15px rgba(212, 175, 55, 0.12);
+        }
+    </style>
+</head>
+<body class="text-wine-950 font-sans antialiased selection:bg-wine-200 selection:text-wine-900 relative min-h-screen">
+
+    <!-- Contenedor para corazones flotantes de fondo -->
+    <div id="hearts-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Canvas para explosión de corazones interactivos -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Botón flotante de sonido suave (melodía romántica opcional) -->
+    <button id="sound-toggle" onclick="toggleAmbientMusic()" aria-label="Activar música suave"
+        class="fixed top-4 right-4 z-40 bg-white/80 backdrop-blur-md text-wine-800 hover:bg-wine-800 hover:text-white transition-all duration-300 px-4 py-2.5 rounded-full shadow-lg gold-border flex items-center gap-2 text-sm font-medium cursor-pointer">
+        <i id="sound-icon" class="fa-solid fa-music text-gold-500"></i>
+        <span id="sound-text" class="hidden sm:inline">Melodía para ti</span>
+    </button>
+
+    <!-- Contenido Principal -->
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20 sm:space-y-28">
+
+        <!-- 1. SECCIÓN DE BIENVENIDA (HERO) -->
+        <header class="text-center space-y-6 pt-6 sm:pt-10 animate-fade-in">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm gold-border text-wine-800 text-xs sm:text-sm font-medium tracking-wider uppercase shadow-sm">
+                <i class="fa-solid fa-sparkles text-gold-500"></i>
+                <span>Un rincón hecho solo para ti</span>
+                <i class="fa-solid fa-sparkles text-gold-500"></i>
+            </div>
+
+            <div class="space-y-3">
+                <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-wine-800 tracking-tight leading-tight">
+                    Hola, mi <span class="font-script text-5xl sm:text-7xl md:text-8xl text-wine-600 drop-shadow-sm inline-block animate-float">papo</span> ❤️
+                </h1>
+                <p class="font-serif italic text-xl sm:text-2xl text-wine-700/90">
+                    Para ti, mi hermosa <span class="font-semibold text-wine-900 border-b-2 border-gold-500/60 pb-0.5">Aida Lia</span>
+                </p>
+            </div>
+
+            <p class="max-w-xl mx-auto text-wine-900/80 text-base sm:text-lg leading-relaxed font-light">
+                Quise crear este pequeño universo digital para recordarte cuánto iluminas mis días, lo mucho que te admiro y todo el amor que siento por ti cada segundo.
+            </p>
+
+            <!-- Botón de acción suave hacia abajo -->
+            <div class="pt-4">
+                <a href="#carta-amor" onclick="playChime(523.25)"
+                    class="inline-flex items-center gap-3 bg-gradient-to-r from-wine-800 to-wine-700 hover:from-wine-700 hover:to-wine-600 text-white px-7 py-3.5 rounded-full shadow-lg shadow-wine-800/25 transition-all duration-300 transform hover:-translate-y-0.5 font-medium text-sm sm:text-base">
+                    <span>Descubre lo que siento</span>
+                    <i class="fa-solid fa-heart text-gold-300 animate-pulse"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- 2. CARTA DE AMOR INTERACTIVA -->
+        <section id="carta-amor" class="scroll-mt-12">
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 gold-border shadow-xl transition-all duration-500 relative overflow-hidden">
+                    <!-- Decoración esquinas doradas -->
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-gold-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-wine-500/10 to-transparent rounded-tr-full pointer-events-none"></div>
+
+                    <!-- Encabezado del Sobre / Carta -->
+                    <div class="text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto bg-wine-50 rounded-full flex items-center justify-center border border-gold-500/40 shadow-inner">
+                            <i id="envelope-icon" class="fa-solid fa-envelope text-2xl text-wine-800 transition-transform duration-500"></i>
+                        </div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wine-800">
+                            Una carta para el amor de mi vida
+                        </h2>
+                        <p class="text-sm sm:text-base text-wine-700/80">
+                            Toca el sello dorado para abrir estas palabras escritas desde el fondo de mi corazón.
+                        </p>
+
+                        <!-- Botón Sello de Cera Interactivo -->
+                        <div class="pt-2">
+                            <button id="toggle-letter-btn" onclick="toggleLetter()"
+                                class="group relative inline-flex items-center gap-2.5 bg-gradient-to-br from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-wine-950 font-semibold px-6 py-3 rounded-full shadow-md shadow-gold-500/30 transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-feather-pointed text-wine-900"></i>
+                                <span id="letter-btn-text">Abrir mi carta</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenido Desplegable de la Carta -->
+                    <div id="letter-body" class="letter-content">
+                        <div class="mt-8 pt-8 border-t border-wine-100 space-y-5 text-wine-900/90 leading-relaxed text-base sm:text-lg font-serif">
+                            <p class="font-script text-2xl sm:text-3xl text-wine-700">
+                                Mi amor hermoso, mi vida:
+                            </p>
+                            <p class="font-sans font-light">
+                                A veces me detengo a pensar en la suerte tan inmensa que tengo de coincidir contigo en esta vida. Desde que llegaste, todo tiene un color más cálido, una calma distinta y una alegría que no sabía que necesitaba.
+                            </p>
+                            <p class="font-sans font-light">
+                                Me encanta tu forma de ser, tu sonrisa que lo arregla todo, la dulzura con la que miras el mundo y esa magia única que te hace ser tú. Eres <span class="font-medium text-wine-800">mi cielo</span>, mi persona especial, mi refugio y mi lugar seguro en este mundo.
+                            </p>
+                            <p class="font-sans font-light">
+                                Prometo cuidarte, escucharte, celebrar cada uno de tus logros y tomar tu mano en cada paso que demos juntos, <span class="font-medium text-wine-800">mi reina</span>. Gracias por existir y por dejarme amarte.
+                            </p>
+                            <div class="pt-4 text-right">
+                                <p class="font-sans text-sm text-wine-600 uppercase tracking-widest">Con todo mi amor, siempre tuyo,</p>
+                                <p class="font-script text-3xl text-wine-800 mt-1">Tu persona favorita ❤️</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RAZONES POR LAS QUE TE AMO (TARJETAS INTERACTIVAS 3D) -->
+        <section class="space-y-8">
+            <div class="text-center space-y-3">
+                <span class="text-gold-600 font-medium text-xs sm:text-sm uppercase tracking-widest">Pequeños grandes detalles</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-wine-800">
+                    Razones por las que te amo, mi amor
+                </h2>
+                <p class="text-wine-700/80 text-sm sm:text-base max-w-lg mx-auto">
+                    Toca cada tarjeta para descubrir un pedacito de todo lo que me enamora de ti.
+                </p>
+            </div>
+
+            <!-- Grid de Tarjetas Giratorias -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Tarjeta 1 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <!-- Frente -->
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-face-smile-beam"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Tu sonrisa</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <!-- Reverso -->
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Porque cuando sonríes, mi vida, cualquier día gris se transforma al instante en mi momento favorito."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Tu corazón noble</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Por la ternura y el cariño genuino con el que cuidas a quienes amas. Eres pura luz, mi cielo."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-house-chimney-heart"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Mi lugar seguro</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Porque abrazarte se siente como volver a casa. Contigo todo tiene paz y sentido, corazón."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 4 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Tu esencia única</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Amo tus ocurrencias, tu risa contagiosa y cada pequeño gesto que te hace irrepetible, mi niña."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 5 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Tu fuerza y brillo</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Admiro profundamente la mujer maravillosa que eres, mi reina. Siempre me inspiras a ser mejor."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 6 -->
+                <div class="flip-card h-64 perspective-1000 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-card-inner shadow-lg rounded-2xl">
+                        <div class="flip-card-front bg-white/90 backdrop-blur-sm gold-border p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-14 h-14 rounded-full bg-wine-50 flex items-center justify-center text-wine-700 text-2xl">
+                                <i class="fa-solid fa-infinity"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-wine-800">Nuestro futuro</h3>
+                            <span class="text-xs text-gold-600 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer"></i> Toca para leer
+                            </span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-wine-800 to-wine-900 text-white p-6 flex flex-col items-center justify-center text-center shadow-inner border border-gold-500/40">
+                            <i class="fa-solid fa-heart text-gold-400 text-xl mb-3"></i>
+                            <p class="text-sm sm:text-base leading-relaxed font-light">
+                                "Porque cada sueño que imagino hacia adelante tiene tu nombre escrito en él, mi amor."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CÁPSULA DE MENSAJES DULCES (CUANDO NECESITES...) -->
+        <section class="max-w-3xl mx-auto">
+            <div class="bg-gradient-to-br from-wine-900 via-wine-800 to-wine-950 rounded-3xl p-6 sm:p-10 text-white shadow-2xl border border-gold-500/40 relative overflow-hidden">
+                <!-- Destello decorativo -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center space-y-3 relative z-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-gold-300 text-xs font-medium tracking-wider uppercase">
+                        Cápsula de amor para ti
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
+                        Ábreme...
+                    </h2>
+                    <p class="text-wine-200 text-sm sm:text-base max-w-md mx-auto font-light">
+                        Elige un botón según lo que necesite tu corazón en este instante, mi vida.
+                    </p>
+                </div>
+
+                <!-- Botones de Categoría -->
+                <div class="flex flex-wrap justify-center gap-3 mt-7 relative z-10">
+                    <button onclick="showSweetMessage('extranes')"
+                        class="px-5 py-3 rounded-full bg-white/10 hover:bg-gold-500 hover:text-wine-950 border border-gold-400/30 text-sm sm:text-base font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-moon text-gold-400"></i>
+                        <span>Si me extrañas</span>
+                    </button>
+
+                    <button onclick="showSweetMessage('malDia')"
+                        class="px-5 py-3 rounded-full bg-white/10 hover:bg-gold-500 hover:text-wine-950 border border-gold-400/30 text-sm sm:text-base font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-heart-pulse text-gold-400"></i>
+                        <span>Si tuviste un mal día</span>
+                    </button>
+
+                    <button onclick="showSweetMessage('sonreir')"
+                        class="px-5 py-3 rounded-full bg-white/10 hover:bg-gold-500 hover:text-wine-950 border border-gold-400/30 text-sm sm:text-base font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-face-laugh-beam text-gold-400"></i>
+                        <span>Si quieres sonreír</span>
+                    </button>
+                </div>
+
+                <!-- Caja de Visualización del Mensaje Dulce -->
+                <div class="mt-8 bg-white/95 text-wine-950 rounded-2xl p-6 sm:p-8 shadow-inner min-h-[150px] flex flex-col items-center justify-center text-center relative z-10 transition-all duration-300">
+                    <i id="capsule-icon" class="fa-solid fa-sparkles text-gold-500 text-2xl mb-3"></i>
+                    <p id="capsule-message" class="font-serif italic text-lg sm:text-xl text-wine-900 leading-relaxed transition-opacity duration-300">
+                        "Toca cualquiera de los botones de arriba, mi amor, tengo un mensaje especial guardado para ti..."
+                    </p>
+                    <span id="capsule-tag" class="mt-3 text-xs font-sans uppercase tracking-widest text-wine-500 font-semibold">
+                        Siempre contigo, mi vida
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SORPRESA FINAL INTERACTIVA -->
+        <section class="text-center space-y-6 pb-8">
+            <div class="max-w-xl mx-auto bg-white/80 backdrop-blur-md rounded-3xl p-8 sm:p-10 gold-border shadow-xl space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-wine-800 to-wine-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-wine-800/30 animate-bounce">
+                    <i class="fa-solid fa-gift text-gold-300"></i>
+                </div>
+
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wine-800">
+                    Una última sorpresa para ti, mi cielo
+                </h2>
+                <p class="text-wine-800/80 text-sm sm:text-base font-light">
+                    Presiona el botón para llenar la pantalla con todo el amor que siento por ti, mi reina.
+                </p>
+
+                <button onclick="triggerLoveSurprise()"
+                    class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-wine-800 via-wine-700 to-wine-800 hover:from-wine-700 hover:to-wine-600 text-white font-semibold text-base sm:text-lg shadow-xl shadow-wine-800/30 border border-gold-400/50 transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 mx-auto cursor-pointer">
+                    <span>¡Te amo infinito, mi amor!</span>
+                    <i class="fa-solid fa-heart text-gold-300"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Romántico -->
+    <footer class="relative z-10 text-center py-8 border-t border-wine-200/60 bg-white/40 backdrop-blur-sm">
+        <p class="font-serif italic text-wine-800 text-base sm:text-lg">
+            Hecho con todo mi corazón para <span class="font-bold">mi amor</span> ❤️
+        </p>
+        <p class="text-xs text-wine-600/80 mt-1">
+            Hoy, mañana y siempre, mi vida.
+        </p>
+    </footer>
+
+    <!-- Modal / Mensaje Especial de Sorpresa (Reemplazo elegante sin alert()) -->
+    <div id="surprise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wine-950/60 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div id="surprise-card" class="bg-white rounded-3xl max-w-md w-full p-8 text-center gold-border shadow-2xl transform scale-90 transition-transform duration-300 space-y-5 relative">
+            <button onclick="closeSurpriseModal()" aria-label="Cerrar mensaje"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-wine-50 text-wine-800 hover:bg-wine-100 flex items-center justify-center transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-20 h-20 mx-auto rounded-full bg-wine-50 border-2 border-gold-500 flex items-center justify-center text-4xl text-wine-700 animate-pulse">
+                ❤️
+            </div>
+
+            <h3 class="font-script text-4xl sm:text-5xl text-wine-800 font-bold">
+                ¡Eres mi todo, mi amor!
+            </h3>
+
+            <p class="text-wine-900/90 text-base sm:text-lg leading-relaxed font-light">
+                Mi vida, gracias por ser mi compañera, mi alegría y mi amor bonito. No importa cuántos días pasen, siempre te volvería a elegir una y mil veces más, corazón.
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="burstMoreHearts()"
+                    class="px-6 py-2.5 rounded-full bg-gold-500 hover:bg-gold-400 text-wine-950 font-semibold text-sm transition-colors cursor-pointer">
+                    ¡Más corazones! ✨
+                </button>
+                <button onclick="closeSurpriseModal()"
+                    class="px-6 py-2.5 rounded-full bg-wine-800 hover:bg-wine-700 text-white font-medium text-sm transition-colors cursor-pointer">
+                    Guardar en mi corazón
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Interactivo -->
+    <script>
+        // ==========================================
+        // 1. AUDIO SUAVE CON TONE.JS (Sin archivos externos)
+        // ==========================================
+        let synth = null;
+        let isMusicPlaying = false;
+        let musicLoop = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.4, decay: 0.5, sustain: 0.3, release: 2 }
+                }).toDestination();
+                synth.volume.value = -14; // Volumen muy suave y romántico
+            }
+        }
+
+        function playChime(note = "C5") {
+            try {
+                initAudio();
+                if (synth && Tone.context.state === 'running') {
+                    synth.triggerAttackRelease(note, "8n");
+                }
+            } catch (e) {
+                // Ignorar si el navegador bloquea audio antes de interacción
+            }
+        }
+
+        async function toggleAmbientMusic() {
+            try {
+                await Tone.start();
+                initAudio();
+                const btnText = document.getElementById('sound-text');
+                const btnIcon = document.getElementById('sound-icon');
+
+                if (!isMusicPlaying) {
+                    const notes = ["C4", "E4", "G4", "B4", "A4", "F4", "D4", "G4"];
+                    let index = 0;
+                    musicLoop = setInterval(() => {
+                        if (synth) {
+                            synth.triggerAttackRelease(notes[index % notes.length], "2n");
+                            index++;
+                        }
+                    }, 1200);
+                    isMusicPlaying = true;
+                    btnText.textContent = "Pausar melodía";
+                    btnIcon.classList.remove('fa-music');
+                    btnIcon.classList.add('fa-volume-high', 'animate-pulse');
+                } else {
+                    clearInterval(musicLoop);
+                    isMusicPlaying = false;
+                    btnText.textContent = "Melodía para ti";
+                    btnIcon.classList.remove('fa-volume-high', 'animate-pulse');
+                    btnIcon.classList.add('fa-music');
+                }
+            } catch (err) {
+                console.warn("Audio no disponible:", err);
+            }
+        }
+
+        // ==========================================
+        // 2. CORAZONES FLOTANTES EN EL FONDO
+        // ==========================================
+        const heartsBg = document.getElementById('hearts-bg');
+        const heartSymbols = ['❤️', '💖', '✨', '💕', '🌹'];
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+            const leftPos = Math.random() * 100;
+            const duration = 8 + Math.random() * 7; // Entre 8s y 15s
+            const size = 14 + Math.random() * 18;
+
+            heart.style.left = `${leftPos}vw`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.fontSize = `${size}px`;
+
+            heartsBg.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // Generar corazones sutiles periódicamente
+        setInterval(createFloatingHeart, 900);
+        for (let i = 0; i < 6; i++) {
+            setTimeout(createFloatingHeart, i * 300);
+        }
+
+        // ==========================================
+        // 3. CARTA DE AMOR DESPLEGABLE
+        // ==========================================
+        let isLetterOpen = false;
+
+        function toggleLetter() {
+            const letterBody = document.getElementById('letter-body');
+            const btnText = document.getElementById('letter-btn-text');
+            const envelopeIcon = document.getElementById('envelope-icon');
+
+            isLetterOpen = !isLetterOpen;
+
+            if (isLetterOpen) {
+                letterBody.classList.add('open');
+                btnText.textContent = "Guardar carta";
+                envelopeIcon.classList.remove('fa-envelope');
+                envelopeIcon.classList.add('fa-envelope-open-text', 'scale-110');
+                playChime("E5");
+                launchHeartConfetti(25);
+            } else {
+                letterBody.classList.remove('open');
+                btnText.textContent = "Abrir mi carta";
+                envelopeIcon.classList.remove('fa-envelope-open-text', 'scale-110');
+                envelopeIcon.classList.add('fa-envelope');
+                playChime("C5");
+            }
+        }
+
+        // ==========================================
+        // 4. TARJETAS INTERACTIVAS (FLIP CARDS)
+        // ==========================================
+        function flipCard(cardElement) {
+            cardElement.classList.toggle('flipped');
+            playChime("G5");
+        }
+
+        // ==========================================
+        // 5. CÁPSULA DE MENSAJES DULCES ALEATORIOS
+        // ==========================================
+        const sweetMessages = {
+            extranes: [
+                "Cada vez que me extrañes, recuerda que yo estoy pensando en ti exactamente en este mismo instante, mi amor.",
+                "La distancia o las horas son solo un suspiro cuando dos corazones están tan conectados como los nuestros, mi vida.",
+                "Mira el cielo o toca tu pecho: ahí vive todo el amor que te tengo, esperando nuestro próximo abrazo, mi cielo."
+            ],
+            malDia: [
+                "Cierra los ojos un segundo, mi vida, e imagina mis brazos rodeándote fuerte. Nunca estás sola, siempre estoy contigo para cuidarte.",
+                "Te mando un abrazo gigante de esos que reinician el alma y te recuerdan lo mucho que te amo y lo valiente que eres, mi reina.",
+                "Respira hondo, corazón. Lo que sea que haya pasado hoy ya terminó, y aquí estoy yo para llenarte de paz, besos y cariño."
+            ],
+            sonreir: [
+                "¿Sabías que tu sonrisa es mi cosa favorita en todo el universo? Cuando sonríes iluminas mi mundo entero, mi niña.",
+                "Te amo tanto que hasta tus ocurrencias más pequeñas me hacen el día feliz. ¡Regálame esa sonrisa hermosa, mi amor!",
+                "Eres la mujer más increíble, dulce y radiante que existe. Hoy y siempre tienes mil motivos para sonreír, mi vida."
+            ]
+        };
+
+        const categoryLabels = {
+            extranes: { tag: "Pensando en ti, mi amor", icon: "fa-moon" },
+            malDia: { tag: "Un abrazo virtual para mi vida", icon: "fa-heart-pulse" },
+            sonreir: { tag: "Para ver esa sonrisa hermosa, mi cielo", icon: "fa-face-laugh-beam" }
+        };
+
+        let lastMessageIndex = -1;
+
+        function showSweetMessage(category) {
+            const list = sweetMessages[category];
+            let randomIndex = Math.floor(Math.random() * list.length);
+
+            // Evitar repetir el mismo mensaje consecutivo
+            if (randomIndex === lastMessageIndex && list.length > 1) {
+                randomIndex = (randomIndex + 1) % list.length;
+            }
+            lastMessageIndex = randomIndex;
+
+            const messageEl = document.getElementById('capsule-message');
+            const tagEl = document.getElementById('capsule-tag');
+            const iconEl = document.getElementById('capsule-icon');
+
+            // Transición suave de texto
+            messageEl.style.opacity = '0';
+            setTimeout(() => {
+                messageEl.textContent = `"${list[randomIndex]}"`;
+                tagEl.textContent = categoryLabels[category].tag;
+                iconEl.className = `fa-solid ${categoryLabels[category].icon} text-gold-500 text-2xl mb-3`;
+                messageEl.style.opacity = '1';
+            }, 200);
+
+            playChime("A5");
+            launchHeartConfetti(15);
+        }
+
+        // ==========================================
+        // 6. LLUVIA DE CORAZONES EN CANVAS Y MODAL FINAL
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchHeartConfetti(count = 60) {
+            const emojis = ['❤️', '💖', '💕', '✨', '🌹', '💛'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 150,
+                    size: 16 + Math.random() * 20,
+                    speedY: 2.5 + Math.random() * 4.5,
+                    speedX: (Math.random() - 0.5) * 3,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 4,
+                    emoji: emojis[Math.floor(Math.random() * emojis.length)]
+                });
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.font = `${p.size}px serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.emoji, 0, 0);
+                ctx.restore();
+
+                if (p.y > canvas.height + 40) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+
+        function triggerLoveSurprise() {
+            launchHeartConfetti(90);
+            playChime("C6");
+
+            const modal = document.getElementById('surprise-modal');
+            const card = document.getElementById('surprise-card');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                card.classList.remove('scale-90');
+                card.classList.add('scale-100');
+            }, 20);
+        }
+
+        function burstMoreHearts() {
+            launchHeartConfetti(70);
+            playChime("E6");
+        }
+
+        function closeSurpriseModal() {
+            const modal = document.getElementById('surprise-modal');
+            const card = document.getElementById('surprise-card');
+
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-90');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
